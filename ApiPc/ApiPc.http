@@ -1,0 +1,37 @@
+@ApiPc_HostAddress = http://localhost:5282
+
+### Получить все комплектующие
+GET {{ApiPc_HostAddress}}/api/components
+Accept: application/json
+
+### Получить комплектующее по ID
+GET {{ApiPc_HostAddress}}/api/components/1
+Accept: application/json
+
+### Создать новое комплектующее
+POST {{ApiPc_HostAddress}}/api/components
+Content-Type: application/json
+
+{
+  "name": "Intel Core i9-13900K",
+  "description": "Процессор Intel Core i9 13-го поколения, 24 ядра, 32 потока",
+  "price": 58990,
+  "category": "Процессор",
+  "brand": "Intel"
+}
+
+### Обновить комплектующее
+PUT {{ApiPc_HostAddress}}/api/components
+Content-Type: application/json
+
+{
+  "id": 1,
+  "name": "Intel Core i9-13900K (обновлено)",
+  "description": "Флагманский процессор Intel",
+  "price": 54990,
+  "category": "Процессор",
+  "brand": "Intel"
+}
+
+### Удалить комплектующее
+DELETE {{ApiPc_HostAddress}}/api/components/1
