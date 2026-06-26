@@ -1,37 +1,37 @@
 @ApiPc_HostAddress = http://localhost:5282
 
-### Получить все комплектующие
+### Получить все компоненты
 GET {{ApiPc_HostAddress}}/api/components
 Accept: application/json
 
-### Получить комплектующее по ID
+### Получить по ID
 GET {{ApiPc_HostAddress}}/api/components/1
 Accept: application/json
 
-### Создать новое комплектующее
+### Создать компонент
 POST {{ApiPc_HostAddress}}/api/components
 Content-Type: application/json
 
 {
   "name": "Intel Core i9-13900K",
-  "description": "Процессор Intel Core i9 13-го поколения, 24 ядра, 32 потока",
+  "description": "Флагманский процессор Intel",
   "price": 58990,
   "category": "Процессор",
   "brand": "Intel"
 }
 
-### Обновить комплектующее
+### Обновить компонент
 PUT {{ApiPc_HostAddress}}/api/components
 Content-Type: application/json
 
 {
   "id": 1,
-  "name": "Intel Core i9-13900K (обновлено)",
-  "description": "Флагманский процессор Intel",
+  "name": "Intel Core i9-13900K",
+  "description": "Флагманский процессор Intel (обновлено)",
   "price": 54990,
   "category": "Процессор",
   "brand": "Intel"
 }
 
-### Удалить комплектующее
+### Удалить компонент
 DELETE {{ApiPc_HostAddress}}/api/components/1

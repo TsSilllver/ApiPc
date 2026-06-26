@@ -1,4 +1,6 @@
 using ApiPc.Data;
+using ApiPc.Repositories;
+using ApiPc.Repositories.Interfaces;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -10,6 +12,8 @@ string connection = builder.Configuration.GetConnectionString("DefaultConnection
 
 builder.Services.AddDbContext<ComponentsContext>(options =>
     options.UseNpgsql(connection));
+
+builder.Services.AddScoped<IComponentRepository, ComponentRepository>();
 
 var app = builder.Build();
 

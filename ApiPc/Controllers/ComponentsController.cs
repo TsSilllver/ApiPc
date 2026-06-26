@@ -1,57 +1,140 @@
-﻿using ApiPc.Data;
+﻿using ApiPc.DTOs;
+using ApiPc.Exceptions;
 using ApiPc.Models;
+using ApiPc.Repositories.Interfaces;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 
 namespace ApiPc.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-public class ComponentsController(ComponentsContext componentsContext) : ControllerBase
+public class ComponentsController(IComponentRepository componentRepository) : ControllerBase
 {
-    // GET: api/components
     [HttpGet]
-    public async Task<List<Component>> GetAsync()
+    public async Task<ActionResult<List<Component>>> GetAllAsync()
     {
-        return await componentsContext.Components.ToListAsync();
+        var components = await componentRepository.GetAllAsync();
+        return Ok(components);
     }
 
-    // GET: api/components/{id}
     [HttpGet("{id}")]
-    public async Task<Component> GetByIdAsync(int id)
+    public async Task<ActionResult<Component>> GetByIdAsync(int id)
     {
-        return await componentsContext.Components.FirstAsync(x => x.Id == id);
+        var component = await componentRepository.GetByIdAsync(id);
+
+        if (component == null)
+        {
+            return NotFound();
+        }
+
+        return Ok(component);
     }
 
-    // POST: api/components
     [HttpPost]
-    public async Task CreateAsync([FromBody] Component component)
+    public async Task<ActionResult> CreateAsync([FromBody] CreateComponent createComponent)
     {
-        await componentsContext.AddAsync(component);
-        await componentsContext.SaveChangesAsync();
+        // Валидация Name
+        if (string.IsNullOrEmpty(createComponent.Name) || createComponent.Name.Length > 100)
+        {
+            return BadRequest("Название обязательно и не должно превышать 100 символов");
+        }
+
+        // Валидация Description
+        if (string.IsNullOrEmpty(createComponent.Description) || createComponent.Description.Length > 2000)
+        {
+            return BadRequest("Описание обязательно и не должно превышать 2000 символов");
+        }
+
+        // Валидация Price
+        if (createComponent.Price <= 0)
+        {
+            return BadRequest("Цена должна быть больше 0");
+        }
+
+        // Валидация Category
+        if (string.IsNullOrEmpty(createComponent.Category) || createComponent.Category.Length > 100)
+        {
+            return BadRequest("Категория обязательна и не должна превышать 100 символов");
+        }
+
+        // Валидация Brand
+        if (string.IsNullOrEmpty(createComponent.Brand) || createComponent.Brand.Length > 100)
+        {
+            return BadRequest("Бренд обязателен и не должен превышать 100 символов");
+        }
+
+        await componentRepository.CreateAsync(createComponent);
+
+        return Created();
     }
 
-    // PUT: api/components
     [HttpPut]
-    public async Task UpdateAsync([FromBody] Component component)
+    public async Task<ActionResult> UpdateAsync([FromBody] UpdateComponent updateComponent)
     {
-        var updatingComponent = await componentsContext.Components.FirstAsync(x => x.Id == component.Id);
+        // Валидация Id
+        if (updateComponent.Id <= 0)
+        {
+            return BadRequest("Id должен быть больше 0");
+        }
 
-        updatingComponent.Name = component.Name;
-        updatingComponent.Description = component.Description;
-        updatingComponent.Price = component.Price;
-        updatingComponent.Category = component.Category;
-        updatingComponent.Brand = component.Brand;
+        // Валидация Name
+        if (string.IsNullOrEmpty(updateComponent.Name) || updateComponent.Name.Length > 100)
+        {
+            return BadRequest("Название обязательно и не должно превышать 100 символов");
+        }
 
-        await componentsContext.SaveChangesAsync();
+        // Валидация Description
+        if (string.IsNullOrEmpty(updateComponent.Description) || updateComponent.Description.Length > 2000)
+        {
+            return BadRequest("Описание обязательно и не должно превышать 2000 символов");
+        }
+
+        // Валидация Price
+        if (updateComponent.Price <= 0)
+        {
+            return BadRequest("Цена должна быть больше 0");
+        }
+
+        // Валидация Category
+        if (string.IsNullOrEmpty(updateComponent.Category) || updateComponent.Category.Length > 100)
+        {
+            return BadRequest("Категория обязательна и не должна превышать 100 символов");
+        }
+
+        // Валидация Brand
+        if (string.IsNullOrEmpty(updateComponent.Brand) || updateComponent.Brand.Length > 100)
+        {
+            return BadRequest("Бренд обязателен и не должен превышать 100 символов");
+        }
+
+        try
+        {
+            await componentRepository.UpdateAsync(updateComponent);
+        }
+        catch (Exception)
+        {
+            return NotFound($"Компонент с id: {updateComponent.Id} не найден");
+        }
+
+        return Ok();
     }
 
-    // DELETE: api/components/{id}
     [HttpDelete("{id}")]
-    public async Task DeleteAsync(int id)
+    public async Task<ActionResult> DeleteAsync(int id)
     {
-        var component = await componentsContext.Components.FirstAsync(x => x.Id == id);
-        componentsContext.Remove(component);
-        await componentsContext.SaveChangesAsync();
+        try
+        {
+            await componentRepository.DeleteAsync(id);
+        }
+        catch (NotFoundException)
+        {
+            return NotFound($"Компонент с id: {id} не найден");
+        }
+        catch (Exception)
+        {
+            return BadRequest("Произошла ошибка при удалении");
+        }
+
+        return Ok();
     }
 }
